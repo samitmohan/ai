@@ -23,6 +23,7 @@
 - [alisa's book of llms](https://alisawuffles.notion.site/alisa-s-book-of-llms): short interview-style notes on every dl/llm topic in this plan. each week's revise names the sections. [alisa's math notes](https://alisawuffles.notion.site/math-notes) for the math round
 - [statquest](https://www.youtube.com/@statquest) for any classic ml or stats topic that feels shaky
 - [mlquestions cv section](https://github.com/andrewekhalel/MLQuestions) for cv rapid-fire
+- books in `~/Desktop/books/`, chapters only, named in each week: designing ml systems (`designingml.pdf`), ai engineering (`AI Engineering.pdf`), agents book (`AgenticAI.pdf`), raschka (`Building LLMS.pdf`), hands-on llms (`Hands on LLMs.pdf`), fine-tuning handbook (`LLM_interview_book.pdf`), fastapi book (`fastapi.pdf`)
 - notes go in `notes/week-NN.md`. drills go in `drills/`
 - `coverage.csv`: one row per topic. 
 
@@ -289,6 +290,7 @@ log: solved __/17 · hardest: __ · missed: __
 read first (only if new)
 - [cs231n transfer learning](https://cs231n.github.io/transfer-learning/)
 - [pytorch onnx export](https://docs.pytorch.org/docs/stable/onnx.html), [tensorrt docs](https://docs.nvidia.com/deeplearning/tensorrt/latest/) (int8 calibration, trtexec)
+- designing ml systems ch 6 (model deployment: batch vs online, compression, edge)
 
 tt
 - cracking cv: modern cv and vit (7)
@@ -375,7 +377,7 @@ tt
 - project: [build a tiny gpt from scratch](https://www.tensortonic.com/projects/tiny-gpt-from-scratch). train it end to end and watch the loss curve
 
 paper
-- [the illustrated gpt-2](https://jalammar.github.io/illustrated-gpt2/)
+- hands-on llms ch 3 (looking inside large language models)
 - aleksa gordić, [inside the transformer: the life of a token](https://www.aleksagordic.com/blog/transformer): one modern dense model end to end (rmsnorm, geglu, gqa, rope/yarn, param count, 6N flops). notes in `life_of_token.md`
 
 revise
@@ -384,7 +386,8 @@ revise
 - training flops ≈ 6·N·D, where the 6 comes from → lec 2, scaling book ch 4
 - pre-norm vs post-norm, rmsnorm vs layernorm → lec 3
 - why swiglu shrinks d_ff to 8/3·d → tt "parameter-matched swiglu block" theory
-- roc-auc vs pr-auc on imbalanced data, and how to handle class imbalance → [google ml crash course](https://developers.google.com/machine-learning/crash-course)
+- roc-auc vs pr-auc on imbalanced data, and how to handle class imbalance → designing ml systems ch 3 (class imbalance)
+- slice-based evaluation and perturbation tests: what an aggregate metric hides → designing ml systems ch 5 (model offline evaluation)
 - what ece measures, when to recalibrate, how to pick a threshold → tt calibration theory tabs
 - redo: hardest from weeks 10, 8 and 5
 
@@ -460,7 +463,7 @@ revise
 - why decode is bandwidth-bound and prefill compute-bound → lec 10
 - speculative sampling acceptance rule → paper 2.3
 - what perplexity can't tell you → lec 12
-- how target encoding and random splits leak → tt leakage theory tabs
+- how target encoding and random splits leak → tt leakage theory tabs, designing ml systems ch 4 (data leakage)
 - redo: hardest from weeks 12, 10 and 7
 
 done when
@@ -484,18 +487,20 @@ paper
 - [intro to policy gradient for lms](https://ivison.id.au/2026/02/09/policy-gradient.html), [grpo guide](https://gitlostmurali.com/blog/grpo-intro)
 
 drill
-- `drills/lora.py` from a blank file: LoRALinear with a frozen base layer, A gaussian, B zeros, scale alpha/r. check: output equals the base layer exactly at init, trainable params = r·(in + out)
+- `drills/lora.py` from a blank file: LoRALinear with a frozen base layer, A gaussian, B zeros, scale alpha/r. check: output equals the base layer exactly at init, trainable params = r·(in + out). then compare with raschka appendix e
 
 case study (weekend, same format as week 12)
 - instagram visual product tagging
 
 revise
 - alisa's book: post-training (policy gradients, ppo, rlhf, grpo, dpo), multimodality
-- why mask the prompt out of the sft loss → lec 15
+- why mask the prompt out of the sft loss → lec 15, raschka ch 7 (instruction finetuning)
 - reward model loss → tt "bradley-terry reward model loss"
 - derive the dpo loss from the rlhf objective → dpo sec 4
 - ppo vs grpo: what grpo drops → deepseekmath 4.1
-- lora's parameter count, why low rank works → lora sec 4
+- lora's parameter count, why low rank works → lora sec 4, raschka appendix e
+- test-time compute: what reasoning models do differently at inference → agents book ch 3 (reasoning llms)
+- fine-tuning handbook ch 11-17 (peft, lora, qlora, dora, ppo, dpo, orpo) and appendix a (key formulas): answer each before reading
 - clip vs siglip loss → tt "implement the siglip pairwise loss" theory
 - [llm interview questions](https://www.tensortonic.com/guides/llm-interview-questions)
 - redo: hardest from weeks 13, 11 and 8
@@ -577,7 +582,8 @@ log: solved __/15 · hardest: __ · missed: __
 read first (only if new)
 - [campusx rag course](https://learnwith.campusx.in/s/courses/69d8037290a183fe36833265/take): chunking, embeddings, vector stores, retrieval, reranking, evaluation
 - tt guide [how to build a rag system from scratch](https://www.tensortonic.com/guides/build-a-rag-system-from-scratch)
-- [fastapi tutorial](https://fastapi.tiangolo.com/tutorial/): first steps, path and query params, request body
+- fastapi book: intro, pydantic, core endpoints, and the fastapi for ai / ml / rag / llm chapter, with each chapter's interview questions. [official tutorial](https://fastapi.tiangolo.com/tutorial/) as reference
+- ai engineering ch 3 (evaluation methodology, ai as a judge) and ch 4 (design your evaluation pipeline), before the golden set
 
 tt
 - tt500 retrieval: text chunking, implement bm25 ranking score, precision and recall at k, ndcg, compute mean average precision (map)
@@ -596,12 +602,12 @@ case study (weekend, same format as week 12)
 
 revise
 - chunk size and overlap trade-off → tt rag project, chunking step
-- word2vec skip-gram vs cbow, why negative sampling → tt "word2vec" theory
+- word2vec skip-gram vs cbow, why negative sampling → tt "word2vec" theory, hands-on llms ch 2
 - bm25 vs dense vs hybrid retrieval → tt bm25 theory, campusx
 - why a reranker after retrieval → campusx
 - recall@k vs ndcg vs map → tt metric theory tabs
 - how to evaluate faithfulness and grounding → tt rag project step 6
-- rag vs fine-tuning: when each → [llm interview questions](https://www.tensortonic.com/guides/llm-interview-questions)
+- rag vs fine-tuning: when each → [llm interview questions](https://www.tensortonic.com/guides/llm-interview-questions), ai engineering ch 7 (when to finetune)
 - redo: hardest from weeks 16, 14 and 11
 
 done when
@@ -617,6 +623,8 @@ log: solved __/15 · hardest: __ · missed: __
 read first (only if new)
 - anthropic, [building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
 - real python, [async io in python](https://realpython.com/async-io-python/)
+- fastapi book: the async programming and background tasks chapter, next to the real python post
+- agents book ch 5 (tool usage, mcp) and ch 7 (evaluating agents), with the react and mcp projects
 
 tt
 - project: [react agent from scratch](https://www.tensortonic.com/projects/react-agent-from-scratch) (parse step, dispatch tool, state, loop, tool permissions, trajectory eval)
@@ -638,10 +646,10 @@ revise
 - retries and idempotency for tool calls → anthropic post
 - threads vs asyncio vs processes, and the gil → real python
 - why stream tokens, why a request queue → tt inference server project
-- prompt injection: what a tool-using agent must not trust, and the guardrails → [owasp llm01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
+- prompt injection: what a tool-using agent must not trust, and the guardrails → [owasp llm01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/), ai engineering ch 5 (defensive prompt engineering)
 - structured outputs: json schema for tool arguments and answers, validate with pydantic, retry on failure → my mcp server's argument validation
 - cost per request: input and output tokens × price, where prompt caching cuts it → my `/ask` logs
-- long context vs rag: when stuffing the whole doc beats retrieval (cost, latency, lost in the middle) → [lost in the middle](https://arxiv.org/abs/2307.03172) abstract
+- long context vs rag: when stuffing the whole doc beats retrieval (cost, latency, lost in the middle) → [lost in the middle](https://arxiv.org/abs/2307.03172) abstract, agents book ch 4 (context engineering)
 - [ai engineer interview questions](https://www.tensortonic.com/guides/ai-engineer-interview-questions)
 - redo: hardest from weeks 17, 15 and 12
 
@@ -661,6 +669,8 @@ log: projects __/3 · hardest: __ · missed: __
 read first (only if new)
 - tt ml-design chapters: clarifying requirements, scale and latency estimates, the metrics chapters
 - [ml system design interview questions: 9 worked examples](https://www.tensortonic.com/guides/ml-system-design-interview-questions)
+- designing ml systems ch 7 (why ml systems fail in production)
+- ai engineering ch 10 (ai engineering architecture and user feedback)
 
 tt
 - tt500 mlops: feature store lookup, data drift detection, model versioning, detect train-serving skew, shadow deployment evaluation, etl schema validation, monitoring metrics selection, retraining trigger design
