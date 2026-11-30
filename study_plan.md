@@ -12,6 +12,8 @@
 - every week below follows that order: read first → tt → after it passes → paper → drill → revise
 - a problem i already solved in another tt plan (nms, mha, sdpa, depthwise conv, vit patchify) = 10 min timed redo, not a new problem
 - redo = the hardest problem from 1, 3 and 6 weeks ago, from a blank tt editor, 20 min
+- short days (under 45 min): the filler track at the bottom
+- projects train real models: gpu ones on bqa3. keep the loss curve and final numbers in notes
 
 ## setup
 
@@ -19,12 +21,14 @@
   - homepage prices: pro $12/month, plus $20/month. 4 months pro + 1 month plus ≈ $68. check at checkout
   - study plans: [micrograd](https://www.tensortonic.com/study-plans/autograd-from-scratch) (free), [pytorch sheet](https://www.tensortonic.com/study-plans/pytorch-basics), [cracking ml](https://www.tensortonic.com/study-plans/cracking-ml), [cracking dl](https://www.tensortonic.com/study-plans/cracking-dl), [cracking cv](https://www.tensortonic.com/study-plans/cracking-cv), [language modeling from scratch](https://www.tensortonic.com/study-plans/language-modeling-from-scratch) (free), [inference engineering](https://www.tensortonic.com/study-plans/cracking-inference)
   - [tt500 roadmap](https://www.tensortonic.com/roadmap?sheet=tt500): only for single problems the plans above don't have (stats, optimizers, calibration, leakage, retrieval, rl, mlops). search the title on tt
-  - [projects](https://www.tensortonic.com/projects): object detector back half, rag, react agent, mcp server, inference server
+  - filler sheets: [numpy](https://www.tensortonic.com/study-plans/numpy-basics), [pandas](https://www.tensortonic.com/study-plans/pandas-basics), [sql](https://www.tensortonic.com/study-plans/sql-basics)
+  - [projects](https://www.tensortonic.com/projects): tiny vit, object detector back half, tiny gpt, moe lm, memory-efficient training, fine-tune an llm, flashattention, 4-bit quantization, rag, react agent, mcp server, inference server. more under "extra projects"
   - [ml system design](https://www.tensortonic.com/ml-design), [mock assessments](https://www.tensortonic.com/assessments), [guides](https://www.tensortonic.com/guides) (interview q&a pages, used in revise)
 - tinygrad clone at `~/personal/learning/tinygrad`. read a checkpoint with `git -C ~/personal/learning/tinygrad log --reverse -p FIRST^..LAST`, only after my tt solution passes. one line in notes: what he did differently
 - cs336 spring 2026 lectures: [youtube playlist](https://www.youtube.com/watch?v=JuoVZkPBiKk&list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV), [course site](https://cs336.stanford.edu/). the tt lm plan follows these one for one. skip the spring 2025 recordings: 2026 covers the same plus newer topics
 - karpathy zero to hero: [micrograd](https://youtu.be/VMj-3S1tku0), [makemore 1](https://youtu.be/PaCmpygFfXo), [makemore 2](https://youtu.be/TCH_1BHY58I), [makemore 3](https://youtu.be/P6sfmUTpUmc), [makemore 4](https://youtu.be/q8SA3rM6ckI), [let's build gpt](https://www.youtube.com/watch?v=kCc8FmEb1nY), [gpt tokenizer](https://youtu.be/zduSFxRajkE)
 - goodfellow *deep learning*, free at [deeplearningbook.org](https://www.deeplearningbook.org). sections only
+- [alisa's book of llms](https://alisawuffles.notion.site/alisa-s-book-of-llms): short interview-style notes on every dl/llm topic in this plan. each week's revise names the sections. [alisa's math notes](https://alisawuffles.notion.site/math-notes) for the math round
 - [statquest](https://www.youtube.com/@statquest) for any classic ml or stats topic that feels shaky
 - [mlquestions cv section](https://github.com/andrewekhalel/MLQuestions) for cv rapid-fire
 - notes go in `notes/week-NN.md`. drills go in `drills/`
@@ -35,6 +39,7 @@
 
 read first (only if new)
 - karpathy micrograd video, just the parts i forgot
+- [cs231n backprop notes](https://cs231n.github.io/optimization-2/)
 - goodfellow 6.5 (back-propagation), 4.1 (overflow and underflow)
 
 tt
@@ -45,6 +50,7 @@ after it passes
 - tinygrad ckpt 1 `1bb258350`, ckpt 2 `3b81dbe41..593942779` (after "run reverse-mode autodiff")
 
 revise
+- alisa's book: backpropagation, gradients
 - why does backward need a topological order once a node feeds two ops? → tt "topologically sort a computation dag" theory
 - why do gradients accumulate with += ? → tt "accumulate shared-path gradients"
 - central vs forward differences, which epsilon in float32 vs float64? → tt "estimate a scalar derivative" theory
@@ -69,6 +75,7 @@ after it passes
 - tinygrad ckpt 3 `1ea9ab3e9..cc9054e3e` (mnist, sgd, adam), after "mini training loop"
 
 revise
+- alisa's book: activation functions, numerical stability and other tricks
 - why subtract the max before exp in softmax? → goodfellow 4.1
 - l1 vs l2: which gives sparse weights and why? → goodfellow 7.1
 - knn prediction time and memory? → cracking ml knn theory
@@ -99,6 +106,7 @@ drill
 - torchleet `cuda-amp` and `save-model` (`~/personal/learning/TorchLeet`, problem statement cell only, blank file in `drills/`)
 
 revise
+- alisa's book: optimizers, learning rate
 - why does adam divide by `1 - beta^t`? → adam sec 3
 - adam's l2 vs adamw's decoupled decay → adamw sec 2
 - bytes of optimizer state per parameter, sgd+momentum vs adam? → adam sec 2
@@ -167,6 +175,7 @@ paper
 - [resnet](https://arxiv.org/abs/1512.03385) sec 3
 
 revise
+- alisa's book: rnns, lstm, vs. transformers
 - conv backward with respect to input and weights → cs231n, tinygrad ckpt 5
 - why stacks of 3x3 beat one big kernel → mlquestions cv
 - why residual connections help optimization → resnet sec 3.1
@@ -189,6 +198,7 @@ read first (only if new)
 tt
 - cracking dl: transformers (7), generative models (3), advanced (3)
 - cracking ml: adaboost, gradient boosted regressor, stacking ensemble
+- project: [build a tiny vision transformer](https://www.tensortonic.com/projects/tiny-vit-from-scratch)
 
 after it passes
 - tinygrad ckpt 14 `0e02f394e..9a64d13b9` (batchnorm training), ckpt 15 `2f1b2c0a3..51bf164b7` (transformer). ckpt 12 `19c295031..17bf90dbe` (broadcasting) if i hit a broadcasting bug
@@ -202,11 +212,13 @@ revise
 - how rope encodes relative position → raschka
 - vae reparameterization trick → tt "variational autoencoder forward pass" theory
 - what a boosting round fits → statquest gradient boost
+- xgboost vs plain gbm: regularized objective, second-order gradients, split finding → statquest xgboost series
 - [deep learning interview questions](https://www.tensortonic.com/guides/deep-learning-interview-questions)
 - redo: hardest from weeks 5 and 3
 
 done when
 - [ ] cracking dl 35/35
+- [ ] tiny vit trains, loss curve and accuracy in notes
 
 log: solved __/16 · hours __ · hardest: __ · missed: __
 
@@ -269,6 +281,8 @@ revise
 - roi align vs roi pool → mask r-cnn sec 3
 - what bytetrack adds over sort → bytetrack sec 3
 - mota vs idf1 → [idf1 paper](https://arxiv.org/abs/1609.01775) sec 1-2
+- yolo v10 architecture, the version i use at work → my post [samitmohan.in/blog/yolo](https://samitmohan.in/blog/yolo)
+- what i built at work: the pipeline, the model, the numbers, what broke and how i fixed it → my own notes
 - redo: hardest from weeks 7, 5 and 2
 
 done when
@@ -334,11 +348,14 @@ tt
 - lm: tokenization (2), pytorch and einops (4), architectures (4)
 - cracking ml: log loss, auc-roc from scratch, precision-recall curve and average precision
 - tt500 metrics: compute confusion matrix with normalization, expected calibration error, pick a threshold under a precision constraint, isotonic regression calibration
+- project: [build a tiny gpt from scratch](https://www.tensortonic.com/projects/tiny-gpt-from-scratch). train it end to end and watch the loss curve
 
 paper
 - [the illustrated gpt-2](https://jalammar.github.io/illustrated-gpt2/)
+- aleksa gordić, [inside the transformer: the life of a token](https://www.aleksagordic.com/blog/transformer): one modern dense model end to end (rmsnorm, geglu, gqa, rope/yarn, param count, 6N flops). notes in `life_of_token.md`
 
 revise
+- alisa's book: the modern transformer lm (architecture, rmsnorm, swiglu, rope), accounting (parameters, activations, flops)
 - why bpe instead of characters or words → tokenizer video
 - training flops ≈ 6·N·D, where the 6 comes from → lec 2
 - pre-norm vs post-norm, rmsnorm vs layernorm → lec 3
@@ -349,6 +366,7 @@ revise
 
 done when
 - [ ] 17/17
+- [ ] tiny gpt trained, loss curve and a sample in notes
 - [ ] on paper: gpt-2 small parameter count by hand, within 1% of 124m
 
 log: solved __/17 · hours __ · hardest: __ · missed: __
@@ -361,11 +379,13 @@ read first (only if new)
 tt
 - lm: attention alternatives (4), gpus and tpus (4), kernels triton and xla (4)
 - cracking ml: regression metrics, missing value imputation, categorical encoding
+- project: [build a mixture-of-experts language model](https://www.tensortonic.com/projects/mixture-of-experts-from-scratch)
 
 paper
 - [flashattention](https://arxiv.org/abs/2205.14135) sec 3.1
 
 revise
+- alisa's book: flash attention, gpus, state space models
 - moe load-balancing loss: what it prevents → lec 4
 - online softmax: how flashattention never stores the full attention matrix → flashattention 3.1
 - memory coalescing and bank conflicts → lec 5
@@ -388,11 +408,13 @@ tt
 - lm: parallelism I (4), parallelism II (3), scaling laws I (4)
 - cracking ml: feature scaling, distance metrics
 - tt500 leakage: target encoding, time-based split with a gap, point-in-time feature join, stratified train/test split, recalibrate after negative downsampling
+- project: [fit a model in less memory](https://www.tensortonic.com/projects/memory-efficient-training-from-scratch)
 
 paper
 - [chinchilla](https://arxiv.org/abs/2203.15556) sec 3
 
 revise
+- alisa's book: parallelism, precision, scaling laws, train memory use
 - dp vs tp vs pp vs fsdp: what each splits → lec 7-8
 - pipeline bubble and how microbatches shrink it → lec 8
 - all-reduce = reduce-scatter + all-gather → lec 7
@@ -424,6 +446,7 @@ mock 3 (sunday, 60 min, ai off, blank pytorch file)
 - pass = cache and no-cache give identical tokens, and my attention passes tt "masked causal attention"
 
 revise
+- alisa's book: inference (kv cache, batching and packing, speculative decoding, sampling strategies), inference memory use
 - kv cache bytes per token → lec 10
 - why decode is bandwidth-bound and prefill compute-bound → lec 10
 - speculative sampling acceptance rule → paper 2.3
@@ -446,14 +469,17 @@ read first (only if new)
 tt
 - lm: mid- and post-training (4), rlvr (3), alignment and multimodality (4). skip the guest lecture section: it repeats inference engineering
 - tt500 rl: bradley-terry reward model loss, ppo clipped surrogate objective, ppo with reference-policy kl
+- project: [fine-tune an llm](https://www.tensortonic.com/projects/llm-finetuning) (lora / qlora on qwen3-4b, on bqa3)
 
 paper
 - [dpo](https://arxiv.org/abs/2305.18290) sec 4, [deepseekmath](https://arxiv.org/abs/2402.03300) sec 4.1 (grpo), [lora](https://arxiv.org/abs/2106.09685) sec 4
+- [intro to policy gradient for lms](https://ivison.id.au/2026/02/09/policy-gradient.html), [grpo guide](https://gitlostmurali.com/blog/grpo-intro)
 
 drill
 - `drills/lora.py` from a blank file: LoRALinear with a frozen base layer, A gaussian, B zeros, scale alpha/r. check: output equals the base layer exactly at init, trainable params = r·(in + out)
 
 revise
+- alisa's book: post-training (policy gradients, ppo, rlhf, grpo, dpo), multimodality
 - why mask the prompt out of the sft loss → lec 15
 - reward model loss → tt "bradley-terry reward model loss"
 - derive the dpo loss from the rlhf objective → dpo sec 4
@@ -479,11 +505,13 @@ read first (only if new)
 tt
 - inference engineering: attention architectures (5), efficient transformer components (5), kv cache and decoding (5)
 - tt500 stats: bootstrap confidence interval, normal distribution
+- project: [write flashattention step by step](https://www.tensortonic.com/projects/flash-attention-from-scratch)
 
 paper
 - [pagedattention / vllm](https://arxiv.org/abs/2309.06180) sec 4, [ostep ch 18 paging](https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf)
 
 revise
+- alisa's book: reducing kv cache size, flash attention
 - kv cache memory for mha vs mqa vs gqa vs mla → tt "calculate kv cache memory" theory
 - what fragmentation paged attention fixes → vllm sec 4
 - prefix caching: when it helps → tt "prefix cache matching" theory
@@ -504,7 +532,7 @@ read first (only if new)
 tt
 - inference engineering: quantization and gpu performance (5), batching and serving metrics (5), distributed inference systems (5)
 - tt500 stats: a/b test on conversion rates, a/b test significance
-- tt ai engineer mock assessment
+- project: [quantize a language model to 4 bits](https://www.tensortonic.com/projects/quantization-from-scratch)
 
 after it passes
 - compare the quantization problems with my week 9 tensorrt int8 numbers, one paragraph in notes
@@ -518,7 +546,7 @@ revise
 - redo: hardest from weeks 15, 13 and 10
 
 done when
-- [ ] inference engineering 30/30, mock done, misses written down
+- [ ] inference engineering 30/30, quantize project done
 
 log: solved __/17 · hours __ · hardest: __ · missed: __
 
@@ -529,6 +557,7 @@ log: solved __/17 · hours __ · hardest: __ · missed: __
 read first (only if new)
 - [campusx rag course](https://learnwith.campusx.in/s/courses/69d8037290a183fe36833265/take): chunking, embeddings, vector stores, retrieval, reranking, evaluation
 - tt guide [how to build a rag system from scratch](https://www.tensortonic.com/guides/build-a-rag-system-from-scratch)
+- [fastapi tutorial](https://fastapi.tiangolo.com/tutorial/): first steps, path and query params, request body
 
 tt
 - tt500 retrieval: text chunking, sentence embeddings, implement tf-idf vectorizer, implement bm25 ranking score, precision and recall at k, ndcg, compute mean average precision (map), evaluation metrics (bleu, rouge)
@@ -538,7 +567,7 @@ paper
 - [rag](https://arxiv.org/abs/2005.11401) sec 2
 
 drill
-- wrap the capstone in a fastapi `POST /ask`, put it in a docker image, `docker run` it, curl a question, get an answer with citations
+- wrap the capstone in a fastapi `POST /ask` (start from `fastapi/main.py`), put it in a docker image, `docker run` it, curl a question, get an answer with citations
 
 revise
 - chunk size and overlap trade-off → tt rag project, chunking step
@@ -569,6 +598,7 @@ tt
 drill
 - make the week 17 `/ask` endpoint async and stream tokens
 - hit it with 10 concurrent requests (an asyncio script), write p50/p95 in notes
+- sunday: tt ai engineer mock assessment, misses written down
 
 revise
 - react loop: when to stop, step limits → tt react project
@@ -583,6 +613,7 @@ revise
 done when
 - [ ] 3 projects
 - [ ] async endpoint streams, p50/p95 measured
+- [ ] ai engineer mock done
 
 log: projects __/3 · hours __ · hardest: __ · missed: __
 
@@ -633,9 +664,28 @@ done when
 
 log: designs __/11 · hours __ · missed: __
 
+## filler track (short days)
+
+- numpy sheet (25), done by week 6. every tt problem is numpy, so this pays back first
+- pandas sheet (25), done by week 14
+- sql sheet (25), done by week 18
+- easy python problems on [tt problems](https://www.tensortonic.com/problems) (python filter, easy) as dsa-style warmups
+- tt section quizzes for anything finished 2+ weeks ago
+- alisa's math notes and her book's basic statistics section, next to the tt500 stats problems
+
+## extra projects (if ahead, or after the plan)
+
+- recsys, for the system design weeks: [two-tower recommender](https://www.tensortonic.com/projects/two-tower-recommender-from-scratch), [evaluate a recommender honestly](https://www.tensortonic.com/projects/recommender-evaluation-from-scratch)
+- multimodal: [train a tiny clip](https://www.tensortonic.com/projects/tiny-clip-from-scratch)
+- post-training: [align a language model with dpo](https://www.tensortonic.com/projects/dpo-from-scratch), [train a reasoning model with grpo](https://www.tensortonic.com/projects/grpo-from-scratch)
+- systems: [llm serving scheduler](https://www.tensortonic.com/projects/llm-serving-scheduler-from-scratch), [distributed training from scratch](https://www.tensortonic.com/projects/distributed-training-from-scratch), [triton matmul](https://www.tensortonic.com/projects/triton-matmul-from-scratch)
+- generative: [diffusion and rectified flow](https://www.tensortonic.com/projects/diffusion-from-scratch)
+- long context: [hybrid attention](https://www.tensortonic.com/projects/hybrid-attention-from-scratch)
+
 ## if behind
 
 cut in this order, one step at a time:
+0. a project slips to the next week before any problems get cut
 1. tt lm sections least likely at 1+ yoe ml/cv: attention alternatives, parallelism II, scaling laws II, data processing (15 problems). still watch the lectures at 1.5x
 2. inference engineering: distributed inference systems (5)
 3. cracking dl: recurrent and generative (7)
@@ -644,4 +694,4 @@ cut in this order, one step at a time:
 
 ## not in this plan
 
-cut on purpose: my own framework (stackgrad), cs336 assignments as code, cs336 spring 2025 recordings, gpt-2 reproduction, cifar training, vllm load test, scaling-law sweep, vae/ddpm builds, gpu kernels (tt500 cuda section), sql (tt sql sheet, pick it up if a loop asks), dsa (neetcode done). pick any of these up after landing a job, or earlier if a target company's loop asks for it.
+cut on purpose: building stackgrad-v2 (the old stackgrad stays my deep-dive project), cs336 assignments as code, cs336 spring 2025 recordings, gpt-2 reproduction, cifar training, vllm load test, scaling-law sweep, vae/ddpm builds, gpu kernels (tt500 cuda section), dsa beyond easy tt python problems (neetcode done). pick any of these up after landing a job, or earlier if a target company's loop asks for it.
