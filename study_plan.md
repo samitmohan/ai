@@ -703,6 +703,7 @@ tt
 
 drill
 - work pitch: 5 min deep dive on the beltech pipeline (detection, bytetrack, triton) with my measured numbers. record it, watch it back, redo it once
+- final sweep: [aimlinterviews ml coding table](https://github.com/alirezadir/AIMLInterviews/blob/main/src/MLC/ml-coding.md). each problem ~10 min from a blank file, open the answer only for ones i fail, fails go in "missed"
 
 revise
 - read: [alisa's job search](https://alisawuffles.github.io/blog/job-search/), [silvia's guide](https://silviasapora.github.io/blog/ml-interviews.html)
@@ -710,6 +711,7 @@ revise
 
 done when
 - [ ] all case studies, both mocks, 5 coding questions
+- [ ] aimlinterviews sweep done, every fail redone once
 - [ ] pitch recorded, under 5 min
 - [ ] blog: "ML system design in 45 minutes" (21 case studies, and what i kept missing)
 
