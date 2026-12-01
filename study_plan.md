@@ -564,6 +564,7 @@ case study (weekend, same format as week 12)
 revise
 - symmetric vs asymmetric int8, why per-channel → tt quantization theory
 - ttft vs itl vs throughput → tt "compute ttft, tpot, itl" theory
+- what happens before the first token, end to end: tokenize, embed, prefill the whole prompt and fill the kv cache, logits, sample → life of a token, lec 10
 - continuous vs static batching → tt "simulate continuous batching" theory
 - why p95 and not the mean → sre ch 4
 - redo: hardest from weeks 15, 13 and 10
@@ -603,6 +604,7 @@ case study (weekend, same format as week 12)
 revise
 - chunk size and overlap trade-off → tt rag project, chunking step
 - word2vec skip-gram vs cbow, why negative sampling → tt "word2vec" theory, hands-on llms ch 2
+- why embeddings work at all: words in similar contexts end up as nearby vectors → hands-on llms ch 2
 - bm25 vs dense vs hybrid retrieval → tt bm25 theory, campusx
 - why a reranker after retrieval → campusx
 - recall@k vs ndcg vs map → tt metric theory tabs
