@@ -32,16 +32,16 @@
 ### week 1 · dec 1-6 · autograd
 
 read first (only if new)
-- karpathy micrograd video, just the parts i forgot
-- [cs231n backprop notes](https://cs231n.github.io/optimization-2/)
+- karpathy micrograd video, just the parts i forgot ✅
+- [cs231n backprop notes](https://cs231n.github.io/optimization-2/) ✅
 - goodfellow 6.5 (back-propagation), 4.1 (overflow and underflow)
 
 tt
 - micrograd: all 25
 - cracking ml: linear regression from scratch, logistic regression from scratch, ridge regression
 
-source (weekend)
-- tinygrad ckpt 1 `1bb258350`, ckpt 2 `3b81dbe41..593942779` (after "run reverse-mode autodiff")
+source (weekend) 
+- tinygrad ckpt 1 `1bb258350`, ckpt 2 `3b81dbe41..593942779` (after "run reverse-mode autodiff") ✅
 
 revise
 - alisa's book: backpropagation, gradients
