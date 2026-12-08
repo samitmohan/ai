@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>micrograd trace</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1f23; --muted: #6b7180; --line: #c9ccd3;
+  --node: #ffffff; --node-line: #9aa0ab; --op: #eef0f4;
+  --data: #2f6fde; --grad: #c2410c; --hot: #d9480f; --done: #2b8a3e; --cur: #fff4e6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171c; --panel: #1d2027; --ink: #e6e8ee; --muted: #8b93a7; --line: #3a3f4b;
+    --node: #23262f; --node-line: #4b5263; --op: #2b2f39;
+    --data: #6ea8ff; --grad: #ff9b5e; --hot: #ff8a3d; --done: #69db7c; --cur: #3a2a1a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171c; --panel: #1d2027; --ink: #e6e8ee; --muted: #8b93a7; --line: #3a3f4b;
+  --node: #23262f; --node-line: #4b5263; --op: #2b2f39;
+  --data: #6ea8ff; --grad: #ff9b5e; --hot: #ff8a3d; --done: #69db7c; --cur: #3a2a1a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, system-ui, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+.mono, code, .log, table { font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.controls label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.controls input[type=range] { width: 110px; }
+.controls output { color: var(--ink); min-width: 44px; display: inline-block; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button { font: inherit; border: 1px solid var(--line); background: var(--op); color: var(--ink); padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+button.primary { background: var(--hot); border-color: var(--hot); color: #fff; }
+button:disabled { opacity: .45; cursor: default; }
+svg { width: 100%; height: auto; display: block; }
+.box { fill: var(--node); stroke: var(--node-line); stroke-width: 1.2; }
+.box.cur { fill: var(--cur); stroke: var(--hot); stroke-width: 2; }
+.box.recv { stroke: var(--hot); stroke-width: 2; }
+.opc { fill: var(--op); stroke: var(--node-line); }
+.opc.cur { stroke: var(--hot); stroke-width: 2; }
+.edge { stroke: var(--line); stroke-width: 1.6; fill: none; }
+.edge.hot { stroke: var(--hot); stroke-width: 2.4; stroke-dasharray: 6 5; animation: flow .6s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: 11; } }
+.nm { fill: var(--ink); font: 600 13px "SF Mono", Menlo, monospace; }
+.dv { fill: var(--data); font: 12px "SF Mono", Menlo, monospace; }
+.gv { fill: var(--grad); font: 12px "SF Mono", Menlo, monospace; }
+.ot { fill: var(--ink); font: 600 13px "SF Mono", Menlo, monospace; text-anchor: middle; dominant-baseline: central; }
+.explain { min-height: 66px; }
+.explain b { color: var(--hot); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.log { white-space: pre-wrap; margin: 0; max-height: 220px; overflow: auto; }
+h2 { font-size: 14px; margin: 0 0 8px; }
+table { border-collapse: collapse; width: 100%; }
+td, th { padding: 3px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; }
+td:first-child, th:first-child { text-align: left; }
+.ok { color: var(--done); }
+.tablewrap { overflow-x: auto; }
+.legend { color: var(--muted); }
+.legend .d { color: var(--data); } .legend .g { color: var(--grad); }
+</style>
+</head>
+<body>
+<main>
+  <h1>micrograd trace</h1>
+  <p class="sub">pred = w·x + b, loss = (pred − y)². One sample, the same graph as <code>micrograd_trace.py</code>. Step the backward pass one node at a time, then run SGD.</p>
+
+  <div class="panel">
+    <div class="controls mono">
+      <label>w <input id="w" type="range" min="-2" max="2" step="0.05" value="-0.3"><output id="wo"></output></label>
+      <label>b <input id="b" type="range" min="-2" max="2" step="0.05" value="0.8"><output id="bo"></output></label>
+      <label>x <input id="x" type="range" min="-2" max="2" step="0.05" value="0.5"><output id="xo"></output></label>
+      <label>y <input id="y" type="range" min="-3" max="3" step="0.05" value="2"><output id="yo"></output></label>
+      <label>lr <input id="lr" type="range" min="0.01" max="1" step="0.01" value="0.1"><output id="lro"></output></label>
+    </div>
+    <div class="btns">
+      <button id="step" class="primary">backward: next node</button>
+      <button id="all">backward: run all</button>
+      <button id="reset">reset grads</button>
+      <button id="sgd">sgd step</button>
+      <button id="train">train 20 steps</button>
+      <button id="restart">restart (w −0.3, b 0.8)</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <svg id="g" viewBox="0 0 1060 400" role="img" aria-label="computation graph"></svg>
+    <p class="legend mono">each box: name, <span class="d">data</span>, <span class="g">grad</span>. circles are ops. orange dashed edges = gradient flowing from a node to its children.</p>
+  </div>
+
+  <div class="panel explain" id="explain"></div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>backward log</h2>
+      <pre class="log" id="log"></pre>
+    </div>
+    <div class="panel">
+      <h2>check by hand (chain rule)</h2>
+      <div class="tablewrap"><table id="check"></table></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>loss per sgd step</h2>
+      <svg id="chart" viewBox="0 0 480 220" role="img" aria-label="loss chart"></svg>
+    </div>
+    <div class="panel">
+      <h2>sgd steps</h2>
+      <div class="tablewrap" style="max-height:240px;overflow:auto"><table id="hist"></table></div>
+    </div>
+  </div>
+</main>
+
+<script>
+// tiny js port of Value: same ops, same closures, same dfs topo as micrograd_test.py
+class V {
+  constructor(data, prev = [], op = "", name = "") { this.data = data; this.grad = 0; this.prev = prev; this.op = op; this.name = name; this.bw = () => {}; }
+}
+const add = (a, b, name) => { const o = new V(a.data + b.data, [a, b], "+", name); o.bw = () => { a.grad += o.grad; b.grad += o.grad; }; o.local = [1, 1]; return o; };
+const mul = (a, b, name) => { const o = new V(a.data * b.data, [a, b], "×", name); o.bw = () => { a.grad += b.data * o.grad; b.grad += a.data * o.grad; }; o.local = [b.data, a.data]; return o; };
+const pow2 = (a, name) => { const o = new V(a.data ** 2, [a], "^2", name); o.bw = () => { a.grad += 2 * a.data * o.grad; }; o.local = [2 * a.data]; return o; };
+
+function topo(root) {
+  const order = [], seen = new Set();
+  const build = v => { if (!seen.has(v)) { seen.add(v); v.prev.forEach(build); order.push(v); } };
+  build(root);
+  return order;
+}
+
+const f = v => (v >= 0 ? "+" : "") + v.toFixed(4);
+const $ = id => document.getElementById(id);
+const P = { w: -0.3, b: 0.8, x: 0.5, y: 2, lr: 0.1 };
+let G, queue, pos, history = [];
+
+function buildGraph() {
+  const w = new V(P.w, [], "", "w"), b = new V(P.b, [], "", "b");
+  const xc = new V(P.x, [], "", `x const(${+P.x.toFixed(4)})`), ny = new V(-P.y, [], "", `-y const(${+(-P.y).toFixed(4)})`);
+  const n1 = mul(w, xc, "n1  w·x"), pred = add(n1, b, "pred  n1+b"), n2 = add(pred, ny, "n2  pred−y"), loss = pow2(n2, "loss  n2²");
+  G = { w, b, xc, ny, n1, pred, n2, loss };
+  queue = topo(loss).reverse().filter(v => v.prev.length);
+  pos = -1; // -1: loss.grad not seeded yet
+  $("log").textContent = "forward done. grads are all 0.\nclick 'next node' to seed loss.grad = 1.";
+  explain(`<b>forward pass done.</b> loss = (${f(G.pred.data)} − ${+P.y.toFixed(4)})² = ${G.loss.data.toFixed(5)}. Every grad starts at 0. Backward walks the reversed topo order: <code>${queue.map(v => v.name.split(" ")[0]).join(" → ")}</code>.`);
+  draw();
+  check();
+}
+
+// fixed layout for this one graph: [x, y] top-left of each box, op circle sits left of the box
+const L = { xc: [10, 20], w: [10, 115], b: [10, 220], ny: [10, 325], n1: [240, 65], pred: [470, 150], n2: [680, 235], loss: [890, 235] };
+const BW = 160, BH = 58;
+const key = v => Object.keys(G).find(k => G[k] === v);
+
+function draw(cur = null) {
+  const recv = cur ? new Set(cur.prev) : new Set();
+  let s = "";
+  for (const k of ["n1", "pred", "n2", "loss"]) {
+    const v = G[k], [bx, by] = L[k], cx = bx - 28, cy = by + BH / 2;
+    for (const c of v.prev) {
+      const [px, py] = L[key(c)];
+      s += `<path class="edge ${cur === v ? "hot" : ""}" d="M${px + BW},${py + BH / 2} C${px + BW + 40},${py + BH / 2} ${cx - 50},${cy} ${cx - 16},${cy}"/>`;
+    }
+    s += `<line class="edge ${cur === v ? "hot" : ""}" x1="${cx + 16}" y1="${cy}" x2="${bx}" y2="${cy}"/>`;
+    s += `<circle class="opc ${cur === v ? "cur" : ""}" cx="${cx}" cy="${cy}" r="16"/><text class="ot" x="${cx}" y="${cy}">${v.op}</text>`;
+  }
+  for (const k of Object.keys(L)) {
+    const v = G[k], [bx, by] = L[k];
+    const cls = cur === v ? "cur" : recv.has(v) ? "recv" : "";
+    s += `<g><rect class="box ${cls}" x="${bx}" y="${by}" width="${BW}" height="${BH}" rx="8"/>
+      <text class="nm" x="${bx + 10}" y="${by + 18}">${v.name}</text>
+      <text class="dv" x="${bx + 10}" y="${by + 35}">data ${f(v.data)}</text>
+      <text class="gv" x="${bx + 10}" y="${by + 50}">grad ${f(v.grad)}</text></g>`;
+  }
+  $("g").innerHTML = s;
+}
+
+function explain(html) { $("explain").innerHTML = html; }
+
+function stepBackward() {
+  if (pos === -1) {
+    G.loss.grad = 1; pos = 0;
+    $("log").textContent = "loss.grad = 1 (dloss/dloss)";
+    explain(`<b>seed:</b> loss.grad = 1, because d loss / d loss = 1. Every other grad gets built from this one by the chain rule.`);
+    draw(); updateButtons(); return;
+  }
+  if (pos >= queue.length) return;
+  const v = queue[pos++], before = v.prev.map(c => c.grad);
+  v.bw();
+  const nm = c => c.name.split(" ")[0];
+  const pushes = v.prev.map((c, i) => `${nm(c)} ${f(before[i])} -> ${f(c.grad)}`).join(", ");
+  $("log").textContent += `\n${nm(v).padEnd(5)} (${v.op.padEnd(3)}, grad ${f(v.grad)})  pushes: ${pushes}`;
+  const rule = v.prev.map((c, i) => `<code>${nm(c)}.grad += ∂${nm(v)}/∂${nm(c)} × ${nm(v)}.grad = ${f(v.local[i])} × ${f(v.grad)} = ${f(v.local[i] * v.grad)}</code>`).join("<br>");
+  const why = { "+": "add passes the grad through unchanged (local derivative 1 for both inputs).",
+                "×": "mul swaps: each input's local derivative is the other input's data.",
+                "^2": "d(a²)/da = 2a, so the local derivative is 2 × n2.data." }[v.op];
+  explain(`<b>${nm(v)} pushes its grad to its children.</b> ${why}<br>${rule}`);
+  draw(v);
+  if (pos === queue.length) explain($("explain").innerHTML + `<br><b>done.</b> w.grad = ${f(G.w.grad)}, b.grad = ${f(G.b.grad)}. Compare with the hand check.`);
+  check(); updateButtons();
+}
+
+function check() {
+  const err = G.pred.data - P.y, done = pos >= queue.length;
+  const rows = [
+    ["dloss/dpred = 2(pred − y)", 2 * err, G.pred.grad],
+    ["dloss/dw = dloss/dpred · x", 2 * err * P.x, G.w.grad],
+    ["dloss/db = dloss/dpred · 1", 2 * err, G.b.grad],
+  ];
+  $("check").innerHTML = `<tr><th>formula</th><th>by hand</th><th>engine</th></tr>` + rows.map(([n, h, e]) =>
+    `<tr><td>${n}</td><td>${f(h)}</td><td class="${done && Math.abs(h - e) < 1e-9 ? "ok" : ""}">${done ? f(e) : "…"}</td></tr>`).join("");
+}
+
+function sgdStep() {
+  buildGraph();
+  G.loss.grad = 1;
+  for (const v of queue) v.bw();
+  history.push({ w: G.w.data, wg: G.w.grad, b: G.b.data, bg: G.b.grad, loss: G.loss.data });
+  P.w = G.w.data - P.lr * G.w.grad;
+  P.b = G.b.data - P.lr * G.b.grad;
+  syncSliders();
+  buildGraph();
+  explain(`<b>sgd step ${history.length - 1}:</b> zero grads, forward, backward, then w −= lr·w.grad and b −= lr·b.grad. w ${f(history.at(-1).w)} → ${f(P.w)}, b ${f(history.at(-1).b)} → ${f(P.b)}. The graph shows the new forward pass with fresh zero grads.`);
+  renderHistory();
+}
+
+function renderHistory() {
+  $("hist").innerHTML = `<tr><th>step</th><th>w</th><th>w.grad</th><th>b</th><th>b.grad</th><th>loss</th></tr>` +
+    history.map((h, i) => `<tr><td>${i}</td><td>${f(h.w)}</td><td>${f(h.wg)}</td><td>${f(h.b)}</td><td>${f(h.bg)}</td><td>${h.loss.toFixed(5)}</td></tr>`).join("");
+  const W = 480, H = 220, l = 48, r = 12, t = 12, bt = 30;
+  if (!history.length) { $("chart").innerHTML = `<text x="${W / 2}" y="${H / 2}" class="ot" style="font-weight:400;fill:var(--muted)">run sgd steps to see the curve</text>`; return; }
+  const mx = Math.max(...history.map(h => h.loss)), n = Math.max(history.length - 1, 1);
+  const X = i => l + (W - l - r) * i / n, Y = v => t + (H - t - bt) * (1 - v / mx);
+  const pts = history.map((h, i) => `${X(i)},${Y(h.loss)}`).join(" ");
+  $("chart").innerHTML = `
+    <line x1="${l}" y1="${H - bt}" x2="${W - r}" y2="${H - bt}" stroke="var(--line)"/>
+    <line x1="${l}" y1="${t}" x2="${l}" y2="${H - bt}" stroke="var(--line)"/>
+    <text x="${l - 6}" y="${t + 4}" text-anchor="end" class="dv" style="fill:var(--muted)">${mx.toFixed(3)}</text>
+    <text x="${l - 6}" y="${H - bt}" text-anchor="end" class="dv" style="fill:var(--muted)">0</text>
+    <text x="${W - r}" y="${H - 8}" text-anchor="end" class="dv" style="fill:var(--muted)">step ${history.length - 1}</text>
+    <text x="${l}" y="${H - 8}" class="dv" style="fill:var(--muted)">step 0</text>
+    <polyline points="${pts}" fill="none" stroke="var(--grad)" stroke-width="2.2" stroke-linejoin="round"/>
+    ${history.map((h, i) => `<circle cx="${X(i)}" cy="${Y(h.loss)}" r="3" fill="var(--grad)"><title>step ${i}: loss ${h.loss.toFixed(5)}</title></circle>`).join("")}`;
+}
+
+function syncSliders() {
+  for (const k of ["w", "b", "x", "y", "lr"]) { $(k).value = P[k]; $(k + "o").textContent = (+P[k]).toFixed(k === "lr" ? 2 : 4); }
+}
+function updateButtons() { $("step").disabled = $("all").disabled = pos >= queue.length; }
+
+for (const k of ["w", "b", "x", "y", "lr"]) $(k).addEventListener("input", e => {
+  P[k] = +e.target.value; syncSliders();
+  if (k !== "lr") { history = []; renderHistory(); buildGraph(); updateButtons(); }
+});
+$("step").onclick = stepBackward;
+$("all").onclick = () => { while (pos < queue.length) stepBackward(); };
+$("reset").onclick = () => { buildGraph(); updateButtons(); };
+$("sgd").onclick = () => { sgdStep(); updateButtons(); };
+$("train").onclick = () => { for (let i = 0; i < 20; i++) sgdStep(); updateButtons(); };
+$("restart").onclick = () => { Object.assign(P, { w: -0.3, b: 0.8 }); history = []; syncSliders(); renderHistory(); buildGraph(); updateButtons(); };
+
+syncSliders(); renderHistory(); buildGraph(); updateButtons();
+</script>
+</body>
+</html>

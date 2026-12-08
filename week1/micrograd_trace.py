@@ -26,7 +26,7 @@ w, b = Value(-0.3), Value(0.8)
 pred = w * x + b
 loss = (pred - y) ** 2
 
-nodes = topo(loss)
+nodes = topo(loss) # loss is the root of the graph .
 names = {id(w): "w", id(b): "b", id(pred): "pred", id(loss): "loss"}
 n = 0
 for v in nodes: # leftover nodes: constants (x, -y) and intermediates (n1, n2, ...)
